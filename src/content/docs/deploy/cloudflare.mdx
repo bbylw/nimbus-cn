@@ -1,66 +1,156 @@
 ---
 title: "部署到 Cloudflare"
-description: "使用脚手架自带的 Workers Static Assets 配置，把站点发布到 Cloudflare。"
+description: "用一条命令把站点发布到 Cloudflare Workers，支持静态站点或带服务器的站点。"
 sidebar:
   order: 1
 ---
 
-脚手架会为每个新站点配置好 Cloudflare：一个 `wrangler.jsonc`，通过 Workers Static Assets 提供构建后的 `dist/` 目录，以及一个 `deploy` 脚本。静态站点不需要 Astro 适配器。
+新的 Cloudflare 站点包含本地 [Cloudflare CLI](https://developers.cloudflare.com/cf/get-started/)（`cf`）和 Astro 适配器。默认站点提供静态资源。需要服务器时选择 `--adapter cloudflare`，要使用其他主机则选择 `--deploy other`。
 
-## 前置条件
+请使用 Node 24.22.0 或更新的 24.x 补丁版本。在 `astro.config.ts` 中，把 Nimbus 的 `site` URL 设为你的公开地址。在发布到你的 Cloudflare 账户之前，检查 `cloudflare.config.ts` 中的 Worker 名称。
 
-- 使用[快速上手](/quickstart/)创建的站点，且未使用 `--deploy other`
-- 一个 Cloudflare 账户
-
-## 步骤
-
-1. **设置站点地址**
-
-   在 `astro.config.ts` 中，把 Nimbus 配置里的 `site` 设为读者将使用的地址。`nimbus-docs check` 在它仍是占位符时会给出警告。
-2. **部署**
-
-   ```sh
-   npm run deploy
-   yarn run deploy
-   pnpm run deploy
-   bun run deploy
-   ```
-
-   `predeploy` 会先运行 `astro check` 和 `astro build`。首次运行会打开浏览器登录 Cloudflare。
-
-## 验证
-
-完成时 Wrangler 会打印站点地址：
-
-```text
-Deployed my-docs triggers (<n> sec)
-  https://my-docs.<your-subdomain>.workers.dev
+```sh
+npm run dev
+# After stopping dev, build and inspect the production site locally
+npm run preview:cf
+# When ready, check the site, build once and publish
+npm run deploy
 ```
 
-打开它：你的站点，和本地运行时一样。要在部署前检查生产构建，运行 `npm run preview:cf`，它会用 `wrangler dev` 按 Cloudflare 的方式提供站点。
+## 继续使用 Wrangler {#keep-using-wrangler}
 
-## 使用自己的域名
+Wrangler 仍受支持。更新 Nimbus 时，请保留现有的配置、适配器、脚本和 CI。静态站点可以继续直接提供 `dist/`。服务器站点可以继续使用适配器 14 及其生成的部署配置。使用现有的 `npm run build`、`npx wrangler dev` 和 `npx wrangler deploy --dry-run` 来验证构建。全局安装 `cf` 或用它执行账户命令，都不会改变这套设置。
+
+## 从 Wrangler 迁移到 cf {#move-from-wrangler-to-cf}
+
+请从站点包中的一个干净分支开始，并确保依赖已安装。记录当前的 Worker 版本、域名、绑定、路由、环境、脚本和 CI 命令。全程使用你现有的包管理器。示例使用 npm。
+
+1. 检查 Node 以及已安装适配器的 peer 依赖要求。在标准的 Astro 7.4.8 起始模板上，先运行 `npm install --save-exact astro@7.5.1`，并单独提交该改动。如果其他适配器阻碍了这次升级，请按照[手动设置步骤](#check-the-dependencies)。
+2. 预览转换。如果存在多个配置，请在**两条**命令后都追加 `--wrangler-config <path>`。检查必须跟进的事项，并在任何前置条件发生变化后重新预览。预览成功并不能保证安装成功。
+
+```sh
+npx cf@1.1.0 migrate --dry-run
+```
+
+3. 如果你接受该计划，请在干净分支上运行转换。绝不要强行用它覆盖本地修改。
+
+```sh
+npx cf@1.1.0 migrate
+```
+
+4. 检查差异、未跟踪的文件、依赖和锁文件。遵循 [Cloudflare 的迁移步骤](https://developers.cloudflare.com/cf/wrangler/migrate/)和[配置参考](https://developers.cloudflare.com/cf/wrangler/reference/)。保留你的名称、日期、自定义域名、环境、路由、绑定、密钥引用、重定向和构建钩子。即使迁移成功，也要检查脚本和依赖。转换器可能把 `wrangler deploy` 原样留下，或跳过 Astro 适配器。如果转换器创建了 `wrangler.config.ts` 辅助文件，在删除任何文件之前，先检查 `cloudflare.config.ts` 是否导入了它。
+
+### 检查依赖 {#check-the-dependencies}
+
+如果转换器跳过了 Astro 适配器、保留了版本 14，或未能保留你的 Astro 设置，请保留 Wrangler 文件，并把下面这些版本一起安装。检查是否已存在 Cloudflare Vite 插件，以免重复注册。然后按照静态站点或服务器站点的示例完成迁移。
+
+```sh
+npm install --save-exact astro@7.5.1 @astrojs/cloudflare@15.0.0
+npm install -D --save-exact cf@1.1.0
+```
+
+### 静态站点 {#static-site}
+
+如果原来的 Worker 以 `not_found_handling: "404-page"` 提供 `./dist`，请保留静态输出。现在资源目录由适配器提供。请把示例中的名称和日期替换为你自己的。
+
+```ts title="cloudflare.config.ts"
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-docs",
+    compatibilityDate: "2026-10-09",
+    assets: { notFoundHandling: "404-page" },
+  },
+});
+```
+
+在现有的 Astro 配置中从 `@astrojs/cloudflare` 导入 `cloudflare`，再把这些字段合并进 `defineConfig`。保留你的集成，以及任何显式设置的 session、图片或渲染选项。
+
+```ts title="astro.config.ts"
+output: "static",
+adapter: cloudflare({ prerenderEnvironment: "node", imageService: "compile" }),
+session: false,
+```
+
+### 服务器站点 {#server-site}
+
+保留 `output: "server"` 以及上面的适配器设置。新的服务器站点在 Nimbus 中使用 `rendering: { default: "request" }`。保留已有的策略。让适配器提供入口模块和资源绑定。把缺失的文件路由到 Worker。
+
+```ts title="cloudflare.config.ts"
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-docs",
+    compatibilityDate: "2026-10-09",
+    compatibilityFlags: ["nodejs_compat"],
+    assets: { notFoundHandling: "none" },
+  },
+});
+```
+
+### 完成任一迁移 {#finish-either-migration}
+
+把这些脚本与你现有的脚本合并。将 `.cloudflare/` 加入 `.gitignore`。保留现有的忽略规则，以及打包或独立 Worker 仍然需要的依赖。
+
+```json title="package.json"
+{
+  "scripts": {
+    "dev": "astro dev",
+    "build": "cf build",
+    "preview": "astro preview",
+    "prepreview:cf": "cf build",
+    "preview:cf": "astro preview",
+    "predeploy": "astro check",
+    "deploy": "cf deploy"
+  }
+}
+```
+
+两个配置同时存在期间，Nimbus 会给出一条警告。在此期间，Nimbus 会跳过对提供者配置的自动修改。更改 CI 之前，请先验证站点。
+
+```sh
+npx @cloudflare/nimbus-docs check
+npm run build
+npx cf deploy --prebuilt --dry-run
+npm run preview:cf
+```
+
+对照上一次部署，比较 HTML、Markdown、重定向以及一个缺失页面。如果运行在服务器上，还要检查一个按请求渲染的页面。预览成功且发布经过验证后，只移除已废弃的 Wrangler 文件和依赖。
+
+**恢复。** 安装失败可能留下只完成一部分的转换。重试之前先检查差异。手动解决报告的问题，或只从你的检查点恢复与此次转换有关的改动，包括新文件和锁文件。然后根据恢复后的锁文件重新安装。如果你已经发布过，请恢复之前的 CI 命令，并单独回滚 Worker。回退 Git 不会改变远程设置。
+
+## 使用自己的域名 {#use-your-own-domain}
 
 在 Cloudflare 控制台中，为 Worker 添加自定义域名。然后把 `site` 设为该域名并再次部署。
 
-## 使用服务器
+## 使用服务器 {#with-a-server}
 
-[按请求渲染](/reference/rendering/)、[远程 MCP 服务器](/ai/remote-mcp/)和[页面 URL 上的 Markdown](/ai/markdown-negotiation/)需要服务器。添加 Cloudflare 适配器：
+[按请求渲染](/reference/rendering/)、[远程 MCP 服务器](/ai/remote-mcp/)和[页面 URL 上的 Markdown](/ai/markdown-negotiation/)需要服务器。在标准的 Cloudflare 站点上启用服务器输出：
+
+<PackageManagers pkg="@cloudflare/nimbus-docs" type="exec" args="add adapter-cloudflare" />
+
+在标准站点上，该命令会更新路由文件，并把每个集合设为按请求渲染。它会保留显式设置的 Nimbus 渲染策略。部署前请审阅差异。脚本保持不变，`deploy` 会构建并发布 Worker。要创建带服务器的新站点，请向脚手架传入 `--adapter cloudflare`。
+
+## 从 CI 部署 {#deploy-from-ci}
+
+“最后更新”行和 sitemap 的日期来自 git 历史，而大多数 CI 系统只克隆最新提交。请在构建前于 GitHub Actions 的 checkout 步骤设置 `fetch-depth: 0`，或运行 `git fetch --unshallow`。
+
+在无凭据的情况下构建一次。如果从另一个作业部署，请传输整个 `.cloudflare/output/v1/` 目录（包括隐藏文件）。只把 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN` 提供给最后一条命令。
 
 ```sh
-npx @cloudflare/nimbus-docs add adapter-cloudflare
-yarn nimbus-docs add adapter-cloudflare
-pnpm nimbus-docs add adapter-cloudflare
-bunx @cloudflare/nimbus-docs add adapter-cloudflare
+npm ci
+npx astro check
+npx cf build --mode production
+npx cf deploy --prebuilt --dry-run
+# Authorized deployment step
+npx cf deploy --prebuilt
 ```
 
-脚本保持不变：`deploy` 会构建并发布 Worker。要创建带服务器的新站点，向脚手架传入 `--adapter cloudflare`。
+参见 [Cloudflare 的 CI 要求与遥测控制](https://developers.cloudflare.com/cf/ci/)。
 
-## 从 CI 部署
-
-"最后更新"行和 sitemap 的日期来自 git 历史，而大多数 CI 系统只克隆最新提交。在 GitHub Actions 的 checkout 步骤设置 `fetch-depth: 0`，或在构建前运行 `git fetch --unshallow`。
-
-## 后续步骤
+## 后续步骤 {#next-steps}
 
 - [在路径下提供服务](/deploy/base-path/)：发布到 `example.com/docs/`。
 - [元数据与 SEO](/publish/metadata-and-seo/)：标题、分享卡片和 sitemap。

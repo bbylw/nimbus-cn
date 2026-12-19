@@ -153,10 +153,10 @@ pnpm build
 2. 参考首页和一个操作页面能够渲染：`/api`，或在只有参考的站点中为 `/`。
 3. 同一操作的 `/index.md` 路由返回 Markdown。
 4. 参考的 `llms.txt` 列出其页面：`/api/llms.txt`，或根路径的 `/llms.txt`。
-5. `/nimbus-api/coordinates.json` 包含一个已知的操作 ID。
+5. `/nimbus-api/coordinates.json` 列出该集合，且它指向的文件包含一个已知的操作 ID。
 6. 在带文档的站点中，正文的 `api.ref:` 链接解析到预期路由。
 
-对于按请求渲染，请使用 Wrangler 在本地测试生产 Worker，而不要只依赖 Astro 的开发服务器。
+对于按请求渲染，请使用 `npm run preview:cf` 在本地测试生产 Worker，而不要只依赖 Astro 的开发服务器。
 
 ## 后续步骤
 

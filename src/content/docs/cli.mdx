@@ -161,7 +161,7 @@ bunx @cloudflare/nimbus-docs add adapter-cloudflare
 `adapter-cloudflare` 还会做两件事：
 
 - **渲染策略。** 当 Nimbus 配置中没有渲染策略时，它会添加请求渲染。已有策略会保留；如果配置是导入的或无法确定，则改为交给编码智能体处理。
-- **`wrangler.jsonc`。** 不存在时写入一个服务端兼容版本，或替换来自 Nimbus 且未被修改的静态版本。自定义的 `wrangler.jsonc`，或 JSON、TOML 配置，保持不动。
+- **Cloudflare 配置。** 它会为服务端输出更新标准的 `cloudflare.config.ts`。[Wrangler 项目](/deploy/cloudflare/#keep-using-wrangler)保留适配器 14 和现有的 CLI。Nimbus 可以更新起始模板中未被修改的静态 `wrangler.jsonc`。自定义的 `wrangler.jsonc`，或 JSON、TOML 配置，保持不动。
 
 完成适配器安装后，预期结果：
 

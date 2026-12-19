@@ -112,7 +112,7 @@ Nimbus 不对读者做速率限制。请在平台的 WAF 或速率限制设置�
 
 主机的自身限制在 Nimbus 看到请求之前就已生效，Nimbus 的设置无法提高它们。Vercel 把请求体上限设为 4.5 MB。Netlify 把二进制请求体上限设为约 4.5 MB、函数设为 60 秒、流式响应设为 20 MB。
 
-在 Cloudflare 上，只有当 Workers 把请求的中止信号传给路由时，「停止」和关闭面板才会取消 API 请求。在 `wrangler.jsonc` 的 `compatibility_flags` 中加入 `enable_request_signal`，或使用 2026-11-17 及之后的兼容日期。在此之前，构建会给出警告。
+在 Cloudflare 上，只有当 Workers 把请求的中止信号传给路由时，「停止」和关闭面板才会取消 API 请求。在 `cloudflare.config.ts` 的 `worker.compatibilityFlags` 中，或在 `wrangler.jsonc` 的 `compatibility_flags` 中加入 `enable_request_signal`，或使用 2026-11-17 及之后的兼容日期。Nimbus 会检查字面量形式的 Cloudflare CLI 和 Wrangler JSON 配置。
 
 ## 会发送和存储什么
 

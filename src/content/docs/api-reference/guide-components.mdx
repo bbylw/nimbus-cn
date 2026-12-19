@@ -1,0 +1,113 @@
+---
+title: "在指南中展示 API 数据"
+description: "按坐标把操作的请求、响应、字段或操作列表放进指南，让它跟随规格变化。"
+sidebar:
+  order: 1.5
+  label: "在指南中"
+---
+
+指南可以用三个组件展示 API 参考的一部分：`ApiExample`、`ApiFields` 和 `ApiOperations`。每个组件接收的都是[坐标](/api-reference/citations/)，也就是[引用](/api-reference/citations/)所用的名称，而不是复制过来的值。规格变化时，指南也随之变化。
+
+[天气演示](https://demo.nimbus-docs.com/guides/coordinate-components/)现场展示了本页的每一个示例。
+
+## 安装 {#install}
+
+添加你需要的组件：
+
+```sh
+npx nimbus-docs add api-example api-fields api-operations
+```
+
+然后在 `src/components.ts` 中注册它们，这样 MDX 无需导入即可使用：
+
+```ts title="src/components.ts"
+import { ApiExample } from "./components/ui/api-example";
+import { ApiFields } from "./components/ui/api-fields";
+import { ApiOperations } from "./components/ui/api-operations";
+
+export const components = {
+  // …
+  ApiExample,
+  ApiFields,
+  ApiOperations,
+};
+```
+
+和 `src/components/ui/` 中的每个组件一样，它们也归你重新设定样式。
+
+## 展示请求与响应 {#show-a-request-and-its-response}
+
+`ApiExample` 展示一个操作的代码示例及其示例响应，与它在 API 页面上的显示相同：
+
+```mdx
+<ApiExample coordinate="api:getDailyForecast" />
+```
+
+有两个 prop 可以收窄它的显示范围：
+
+| Prop | 显示内容 |
+| --- | --- |
+| `samples={["curl"]}` | 只显示所列的语言，并按该顺序排列。不传时显示所有语言，且读者的选择会在整个站点内延续。 |
+| `response={["days.date", "days.temperature_max"]}` | 只显示示例响应中的这些字段。 |
+| `response={false}` | 不显示响应。 |
+
+示例名称会匹配示例的 id、语言或标签。
+
+## 展示字段 {#show-fields}
+
+`ApiFields` 以表格展示字段。每个名称都会链接到其 API 页面上的对应字段：
+
+```mdx
+<ApiFields coordinate="api:getDailyForecast.query" />
+```
+
+坐标指定要展示的字段：
+
+| 坐标 | 字段 |
+| --- | --- |
+| `api:getDailyForecast.query` | 参数组：`path`、`query`、`header` 或 `cookie`。 |
+| `api:createSubscription` | 请求体。 |
+| `api:getDailyForecast.response.200` | 响应。 |
+| `api:getDailyForecast.response.200.days` | 对象字段自身的字段。 |
+
+`fields={["date", "temperature_max"]}` 只保留指定的字段，以及它们下面的字段。名称可以是点分路径，例如 `condition.text`。
+
+当请求体或响应有多种形态时，表格会按形态对字段分组。指定的字段会从所有包含它的形态中选取。
+
+## 列出操作 {#list-operations}
+
+`ApiOperations` 像 API 页面那样列出操作，包含方法和路径：
+
+```mdx
+<ApiOperations coordinates={["api:createSubscription", "api:sendTestEvent"]} />
+```
+
+句子中的单个操作仍然使用[引用](/api-reference/citations/)。
+
+## 在 Markdown 中 {#in-markdown}
+
+面向读者和智能体的页面 Markdown 会把相同内容渲染为文本：
+
+- `ApiExample`：示例以代码块呈现，随后是响应。
+- `ApiFields`：一个 Markdown 表格。
+- `ApiOperations`：一个链接列表。
+
+## 规格变化时 {#when-the-spec-changes}
+
+组件读取的是构建时的规格，因此类型、描述或默认值的变化会在下一次构建时体现。
+
+- **移除或重命名：** 如果指南引用了规格中已不存在的操作、字段或示例，构建会失败。
+- **响应路径：** `response` 路径会对照响应的示例来检查，而不是对照其 schema。
+- **已弃用：** 已弃用的字段在其表格行中显示为 “deprecated”，已弃用的操作名称会加上删除线。
+- **版本：** 不带版本的坐标跟随默认版本。`api@v1:getForecast` 则固定到某个版本。
+
+## 错误会导致构建失败 {#mistakes-fail-the-build}
+
+未知的坐标、字段、响应路径或示例名称会导致构建失败。大多数错误会建议最接近的名称，或列出实际存在的名称。
+
+对于按请求渲染的页面，以下两种情况改为在页面被请求时检查：
+
+- 隐藏版本的页面。
+- 在替换了某个组件 Markdown 渲染器的站点上，传给该组件的名称。
+
+每个组件都是一个块：请把它单独放在一行，不要放在句子或表格内部。

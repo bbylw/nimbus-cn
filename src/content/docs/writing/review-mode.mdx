@@ -1,0 +1,61 @@
+---
+title: "审阅模式"
+description: "在 astro dev 中渲染页面的同时直接编辑页面，Nimbus 会把改动写入它的 Markdown 源文件。"
+sidebar:
+  order: 6
+---
+
+审阅模式会把你在 `astro dev` 中正在阅读的页面变成它自己的编辑器。就地修正一句话、添加一个步骤或重命名一个标签页，Nimbus 会把改动写入该页面的 `.md` 或 `.mdx` 文件。
+
+它适合以读者的方式阅读文档——通常是在智能体编写文档之后——并当场修正你发现的问题。
+
+## 开启审阅模式 {#turn-it-on}
+
+运行 `astro dev`，打开一个文档页面，然后按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>E</kbd>（在 Windows 和 Linux 上为 <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>），或点击左下角的 **Review**。再次按同样的快捷键即可停止。
+
+任何内容都不会进入 `astro build` 或 `astro preview`，Nimbus 也从不提交或暂存任何内容。
+
+## 可以编辑什么 {#what-you-can-edit}
+
+- **文本与格式。** 可以在页面任意位置输入。<kbd>⌘</kbd> <kbd>B</kbd>、<kbd>⌘</kbd> <kbd>I</kbd> 和 <kbd>⌘</kbd> <kbd>E</kbd> 分别切换粗体、斜体和代码，<kbd>⌘</kbd> <kbd>K</kbd> 为选中的文本添加链接。把光标放进链接可以查看其地址，然后点击该地址或按 <kbd>⌘</kbd> <kbd>K</kbd> 修改它。清空地址即可移除链接。`## `、`- ` 和 ` ``` ` 等 Markdown 快捷写法在输入时即时生效。
+- **块。** 在空行中输入 `/`，可插入标题、列表、引用、代码、分隔线和表格。
+- **组件。** 同一个菜单还能插入你的站点在 `src/components.ts` 中注册的 Nimbus 组件：提示框、步骤、卡片、标签页和安装命令。在步骤、卡片或标签页内部，选择 **New step**、**New card** 或 **New tab**，或在它末尾的空行按 <kbd>Enter</kbd>。新建的项会以标题处于选中状态开始。
+- **移除组件。** 在步骤、卡片或标签页内部，选择 **Delete step**、**Delete card** 或 **Delete tab**，或清空其标题后按 <kbd>Backspace</kbd>。**Delete block** 会移除整个组件。也可以在组件后面的那一行按 <kbd>Backspace</kbd> 选中它，再按一次 <kbd>Backspace</kbd>。<kbd>⌘</kbd> <kbd>Z</kbd> 可以把它恢复。
+- **标题与标签。** 点击页面标题、步骤、卡片或提示框的标题，或者标签页的标签，即可重命名。在标题中按 <kbd>Enter</kbd> 或 <kbd>Tab</kbd> 会移到它下方的文本。侧边栏和目录会随之更新。
+- **移动和移除块。** 悬停在某个块上，它旁边会出现一个拖动手柄。拖动该手柄可以移动这个块，也可以把光标放在块内按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>↑</kbd> 或 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>↓</kbd>。点击该手柄可选中这个块，然后按 <kbd>Backspace</kbd> 或点击垃圾桶将其移除。
+- **表格。** 悬停在表格上时，下方会出现用于添加行的 **+**，旁边会出现用于添加列的 **+**。悬停在单元格上时，它所在的列和行会各出现一个手柄，点击其中之一即可在那里插入或删除。
+- **撤销与重做。** <kbd>⌘</kbd> <kbd>Z</kbd> 会撤销你的上一次改动：输入的文本、重命名的标题或标签、移动的块，或添加、移除的组件。<kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd> 会将其恢复。
+
+在审阅模式中，无法对单个步骤、卡片和标签页重新排序。组件计算得出的文本（例如安装命令）保持原样。
+
+## 会写入什么 {#what-gets-written}
+
+只写入你改动的字符。保存时会保留文件原有的风格：列表标记、强调方式、标题风格、表格留白和换行符。
+
+每次保存都会在写入前接受检查。Nimbus 会重新读取结果，只有当页面最终呈现与你编辑的一致时才会写入。
+
+如果文件在磁盘上发生了你未编辑之处的变化，两边的改动都会保留。如果变化恰好发生在你编辑的位置，你的编辑不会被保存，页面会显示文件当前的样子。编辑中无法写成 Markdown 的部分会被撤销，其余部分则会保存。
+
+## 更改快捷键 {#change-the-shortcut}
+
+把 `review.shortcut` 设为其他按键。`Mod` 在 macOS 上是 <kbd>⌘</kbd>，在其他平台上是 <kbd>Ctrl</kbd>，**Review** 按钮会显示你选择的按键。
+
+```ts title="astro.config.ts"
+const config = defineNimbusConfig({
+  // ...
+  review: { shortcut: "Mod+Alt+R" },
+});
+```
+
+快捷键由一个或多个修饰键用 `+` 连接（`Mod`、`Cmd`、`Ctrl`、`Alt` 或 `Shift`），后接一个字母、一个数字或 <kbd>F1</kbd>–<kbd>F12</kbd>。除非是功能键，否则它需要包含 `Mod`、`Cmd` 或 `Ctrl`，这样正常打字永远不会切换审阅模式。设为 `false` 则只保留按钮。
+
+## 关闭审阅模式 {#turn-it-off}
+
+审阅模式在开发环境中默认开启。要移除它（包括它的脚本和开发端点）：
+
+```ts title="astro.config.ts"
+const config = defineNimbusConfig({
+  // ...
+  review: { enabled: false },
+});
+```

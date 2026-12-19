@@ -7,7 +7,7 @@ sidebar:
 
 坐标（coordinate）独立于 URL 标识一个 API 条目，例如操作的 `operationId`。[路由与坐标](/api-reference/openapi/routes/)列出了每个 OpenAPI 条目的坐标。
 
-## 在正文中按坐标链接
+## 在正文中按坐标链接 {#link-from-prose-by-coordinate}
 
 在 `src/content` 下的 Markdown 或 MDX 中使用 `api.ref:` 目标：
 
@@ -29,9 +29,23 @@ Nimbus 在构建时解析该引用：
 Review the [v1 operation](api.ref:api@v1:retrieveEvent).
 ```
 
-使用 `/nimbus-api/coordinates.json` 查看构建后的站点实际发布的确切坐标和解析后的 URL。设置了 `publishCoordinates: false` 的 API 不会出现在该文件中，因此其他站点无法引用它；本站自己对它的引用仍可正常解析。
+构建后的站点在 `/nimbus-api/coordinates.json` 发布其坐标。设置了 `publishCoordinates: false` 的 API 不会列入其中，因此其他站点无法引用它；本站对它的引用仍可正常解析。
 
-## 引用托管在别处的 API
+该文件是一个小型索引。对于 `api` 中的每个 API，它列出各个版本；对于每个版本：
+
+- `file`：该版本的坐标，位于索引旁边的一个文件中，例如 `coordinates/api/v2.json`；
+- `hash`：该文件字节的哈希值；
+- `path` 和 `query`：该版本页面当前的服务位置。
+
+版本文件列出每个页面的 slug、页面自身的坐标，以及页面上的各个坐标。它不包含 URL，因此当另一个版本成为默认版本时不会改变。页面的 URL 由该版本的 `path`、一个斜杠和 slug，再接上 `query` 组成。
+
+Nimbus 在每个站点上都提供该索引（预渲染），响应带 `Cache-Control: public, max-age=3600`，并把每个版本的文件写在索引旁边。仅通过 `apiCollection({ spec })` 注册的 API 不会被列出。没有 `api` 的站点会提供 `{"version":3,"collections":{}}`。
+
+构建还会把相同的索引和文件写入 `.nimbus/coordinates/`。
+
+如果你自己提供了 `src/pages/nimbus-api/coordinates.json.ts` 文件、该路由上的页面、从该路由出发的重定向，或 `public/nimbus-api/coordinates.json` 文件，则会改由它们来提供该路径。在 Nimbus 开始提供该路径之前创建的站点带有这个文件：未经修改的副本可以删除，`nimbus-docs check` 会指出你的文件是否属于这种情况。
+
+## 引用托管在别处的 API {#cite-an-api-hosted-elsewhere}
 
 文档站可以引用另一个 Nimbus 站点发布的参考，而无需挂载或重新发布它：
 
@@ -45,14 +59,43 @@ apiReferences: [
 ],
 ```
 
-`collection` 必须与远程清单发布的集合键一致。`origin` 是拼接到站点相对清单路径之前的绝对前缀。如果远程参考托管在某个部署基础路径下，请把该基础路径也包含进来，例如 `https://api.example.com/docs`。
+`collection` 必须与远程索引列出的集合键一致。`origin` 是拼接到远程站点各路径之前的绝对前缀。如果远程参考托管在某个部署基础路径下，请把该基础路径也包含进来，例如 `https://api.example.com/docs`。
+
+Nimbus 会读取远程索引，然后读取远程默认版本的文件。要引用另一个版本，请将其列出：
+
+```ts
+apiReferences: [
+  {
+    collection: "api",
+    manifest: "https://api.example.com/nimbus-api/coordinates.json",
+    origin: "https://api.example.com",
+    versions: ["v1"],
+  },
+],
+```
+
+指向未列出版本的引用会导致构建失败。远程并未发布的版本同样会导致构建失败，错误消息会列出它确实发布的版本。
 
 远程集合随后使用相同的正文语法：`api.ref:api:retrieveEvent`。远程参考只提供引用目标；它不会把远程页面加入本地搜索或智能体输出。
 
-清单列出的路径不带结尾斜杠。使用 `origin` 时，引用会按列出的形式使用这些路径，因此提供 `/api/retrieve-event/` 的远程站点可能重定向该链接或返回 404。不使用 `origin` 时，路径采用本站的结尾斜杠形式，这只有在两个站点一致时才正确。
+远程路径不带结尾斜杠。使用 `origin` 时，引用会按原样使用这些路径，因此提供 `/api/retrieve-event/` 的远程站点可能重定向该链接或返回 404。不使用 `origin` 时，路径采用本站的结尾斜杠形式，这只有在两个站点一致时才正确。
 
 依赖某个引用之前，请对照远程站点检查。
 
-Nimbus 在构建期间获取 HTTPS 清单。如果某个清单不可用或格式错误，构建会发出警告，其引用链接到 `#`。离线构建时，请提交清单并使用项目路径。
+Nimbus 在构建期间获取 HTTPS 索引及其引用的文件。如果其中任何一个不可用或格式错误，构建会发出警告，该 API 的引用会链接到 `#`。
 
-无法读取或解析的本地清单会导致构建失败。有效清单中格式错误的条目会被跳过并发出警告。
+远程站点与本站必须使用共享该格式的 Nimbus 版本。旧格式的索引会被拒绝，并给出同样的警告。
+
+### 使用由你掌控的副本构建 {#build-from-a-copy-you-control}
+
+远程 API 可能在本站未变化的情况下发生变化。当它移除本站引用的某个操作时，本站的下一次构建就会失败。要自行决定这种情况何时发生，可以提交一份副本并把引用指向它：
+
+```ts
+apiReferences: [
+  { collection: "api", manifest: "./vendor/api/coordinates.json", origin: "https://api.example.com" },
+],
+```
+
+复制远程站点的 `.nimbus/coordinates/` 文件夹：其中包含 `coordinates.json` 以及它旁边的 `coordinates/` 文件夹。Nimbus 会从索引旁边读取所引用的每个版本的文件。在拉取请求中更新这份副本，构建就会显示新副本破坏了哪些引用。
+
+本地索引或文件如果无法读取或无效，会导致构建失败。

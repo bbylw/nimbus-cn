@@ -56,7 +56,7 @@ pnpm dlx @modelcontextprotocol/inspector --cli http://localhost:4321/mcp --trans
 bunx @modelcontextprotocol/inspector --cli http://localhost:4321/mcp --transport http --method tools/list
 ```
 
-要试用生产构建，请按适配器在生产环境中的方式运行它：Node 上使用 `node dist/server/entry.mjs`（设置 `HOST` 和 `PORT`），Cloudflare 上使用 `wrangler dev`。
+要试用生产构建，请按适配器在生产环境中的方式运行它：Node 上使用 `node dist/server/entry.mjs`（设置 `HOST` 和 `PORT`），Cloudflare 上使用 `npm run preview:cf`。
 
 服务器返回的 URL 以及“Copy MCP URL”操作使用的是 `site`，而不是本地地址，因此需要你自行把客户端指向本地地址。
 

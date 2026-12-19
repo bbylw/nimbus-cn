@@ -28,7 +28,7 @@ description: "脚手架产出的仓库包含哪些文件，框架边界在哪里
   - package.json
   - tsconfig.json
   - pnpm-workspace.yaml
-  - wrangler.jsonc
+  - cloudflare.config.ts
 
 - **`src/components/`**——UI 组件，归你编辑或替换。
 - **`src/content/docs/`**——你的 MDX 内容。这里的目录树就是站点（见下文）。
@@ -40,7 +40,7 @@ description: "脚手架产出的仓库包含哪些文件，框架边界在哪里
 - **`AGENT.md`**——在项目中工作的编码智能体的指南。`CLAUDE.md` 指向它。
 - **`nimbus.json`**——项目构成的提交记录（见下文）。
 - **`pnpm-workspace.yaml`**——仅 pnpm 使用，用于其依赖构建脚本设置。Yarn 站点使用 `.yarnrc.yml` 代替。
-- **`wrangler.jsonc`**——仅当你部署到 Cloudflare 时存在。
+- **`cloudflare.config.ts`**——仅当你部署到 Cloudflare 时存在。
 
 带 API 参考的站点还会有规格文件位于 `src/api/`，路由位于 `src/pages/api/[...slug].astro`，参考组件位于 `src/components/ui/`，并像通过 `nimbus-docs add` 安装的组件一样记录在 `nimbus.json` 中。只有参考的站点没有 `src/content/docs/`，其路由为 `src/pages/[...slug].astro`。参见 [API 参考](/api-reference/)进行配置。
 

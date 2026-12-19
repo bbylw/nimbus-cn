@@ -98,7 +98,7 @@ routes: {
 
 请在响应中引用 `readOnly` 字段，也就是它出现的位置。在请求下引用它会导致构建失败，并指出对应的响应字段。
 
-使用 `/nimbus-api/coordinates.json` 查看构建后的站点发布的确切坐标和解析后的 URL。
+构建后的站点会在 `/nimbus-api/coordinates.json` 所指向的文件中列出其坐标：参见[站点发布的内容](/api-reference/citations/#link-from-prose-by-coordinate)。
 
 ## Schema 页面
 
@@ -134,6 +134,7 @@ api: [
 - 本身是具名 schema 的分支以其键（`label`，也是 `name`）标记，并在声明了 `title` 时携带 schema 的 `title`；起始模板的联合浏览器显示 `title ?? label`。存在 schema 页面时，它链接到该页面；在操作页面上，它会预览 schema 的属性（包括嵌套对象）：其中的联合会显示其分支，具名联合显示为标签，内联联合显示其字段。预览内容都不设锚点：schema 的字段及其中的分支属于它自己的页面，因此不带 `anchor`。组件渲染 `id={field.anchor}`，无需自己的规则。
 - 内联声明且没有 `$ref` 的分支以其从 1 开始的位置寻址：`source` 字段的第二个分支是 `source.2`，其 `iban` 属性是 `source.2.iban`。其字段始终展开，在页面上设锚点，并且可以被引用。位置遵循文档顺序，因此插入一个分支会重新编号其后的分支。
 - 已在上面展开的分支仍保持为标签，因此自引用 schema 会在第一次重复处停止。
+- 内联标量分支（例如多种字符串格式之一）会携带其 `description`，并像字段一样携带经清理的 HTML 作为 `descriptionHtml`。起始模板的联合浏览器会渲染 `descriptionHtml`。
 
 在联合旁声明的字段（例如 `allOf: [{ oneOf: [A, B] }, { properties: { id } }]`）会先显示，紧接着显示叠加到这些字段上的选项。此时正文、字段、分支或 schema 页面会同时携带 `fields`（或 `children`）和 `union`，组件会两者都渲染，字段在前。
 

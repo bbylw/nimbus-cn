@@ -97,7 +97,7 @@ export const { GET } = llmsFullRoute();
 - 超过上限的分区本身就是一个索引：它链接各子文件夹的文件，并在再次拆分处标记“进一步拆分”，同时链接其自身每个页面的 Markdown。超过上限且没有子文件夹的文件夹是一组指向其页面的链接，标记为“链接到其页面”。
 - 站点顶层的页面由 `/llms-full.txt` 链接，而不收录其中。
 
-构建日志会列出它写入的文件。在 Cloudflare 上（使用适配器或 `wrangler` 文件），构建会对任何超过 25 MiB 的智能体文件发出警告，包括单个页面的 Markdown，因为该文件会导致部署失败。服务器构建还会暂存 `_nimbus/agent-endpoint-assets/manifest.json`，即所有智能体文件的清单，并在请求时读取它，而不是把它打包进 Worker；如果这个文件超过上限，构建会失败。
+构建日志会列出它写入的文件。在 Cloudflare 上（使用适配器、Cloudflare CLI 或 Wrangler 配置），构建会对任何超过 25 MiB 的智能体文件发出警告，包括单个页面的 Markdown，因为该文件会导致部署失败。服务器构建还会暂存 `_nimbus/agent-endpoint-assets/manifest.json`，即所有智能体文件的清单，并在请求时读取它，而不是把它打包进 Worker；如果这个文件超过上限，构建会失败。
 
 ### 4. 添加分区索引
 

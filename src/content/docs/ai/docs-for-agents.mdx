@@ -46,7 +46,7 @@ Nimbus 通过一系列端点提供文档，AI 工具无需解析 HTML 站点就�
 
 如果站点在任一 `.well-known` 路径上已有文件或路由，构建会失败，以便你先移动这些条目——除非发现功能已关闭。
 
-发现文件应位于源站点根目录。使用 `base` 时，Cloudflare 适配器会替你放到那里；在其他主机上，需要把生成的 `.well-known` 目录部署到根的站点目录旁。使用 Cloudflare 适配器且带 `base` 的静态输出需要 `wrangler deploy --assets ./dist/client`。
+发现文件应位于源站点根目录。使用 `base` 时，Cloudflare 适配器会替你放到那里；在其他主机上，需要把生成的 `.well-known` 目录部署到根的站点目录旁。带 base 路径的静态输出请使用 [Cloudflare 部署脚本](/deploy/cloudflare/)。
 
 对于在 `/docs` 下提供站点的静态主机，公开的目录结构是：
 

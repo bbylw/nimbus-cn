@@ -68,7 +68,7 @@ api: [
 | `/api/<page-slug>/index.md` | 干净的 Markdown 版本。 |
 | `/api/llms.txt` | 仅含 API 的 `llms.txt` 索引。 |
 | `/llms.txt` 和 `/llms-full.txt` | 站点范围的页面索引和完整 Markdown 文档。 |
-| `/nimbus-api/coordinates.json` | 公开的坐标到 URL 清单。 |
+| `/nimbus-api/coordinates.json`、`/nimbus-api/coordinates/…` | 公开的坐标索引，以及每个 API 版本一个文件，由 Nimbus 在每个站点上提供（没有 `api` 时为空索引）。参见[引用托管在其他位置的 API](/api-reference/citations/#cite-an-api-hosted-elsewhere)。 |
 | `/api/index/<n>/` | [API 首页](/api-reference/large-apis/#the-api-home)的后续部分（`noindex`）。 |
 | `/api/openapi.json` | 发布的规格；其他版本位于 `/api/<version>/openapi.json`。参见[发布的规格](#published-spec)。 |
 | `/.well-known/api-catalog` 和 `/.well-known/ard.json` | 站点的 API 目录和发现清单，列出每个可见版本。 |

@@ -46,6 +46,7 @@ export default defineConfig({
 | `versions` | object | 版本清单——每个版本都是独立的内容集合。 |
 | `rendering` | object | 规范内容集合路由的构建或按请求渲染策略。 |
 | `agents` | object | 智能体服务与发现。`agents.mcp` 提供远程 MCP 服务器；`agents.discovery: false` 会把域名根的发现文件留给另一个站点。 |
+| `review` | object | `review.enabled: false` 会从 `astro dev` 中移除[审阅模式](/writing/review-mode/)。默认 `true`。`review.shortcut` 设置切换它的按键（默认 `"Mod+Shift+E"`），设为 `false` 则只保留按钮。 |
 | `sources` | object | 读取的 Git 仓库集合与 API 规范。参见[来自其他来源的内容](/content-sources/git/)。 |
 | `api` | array | 由规范文件生成的 API 参考，每项一个。参见 [OpenAPI 选项](/api-reference/openapi/options/)。 |
 | `apiReferences` | array | 本站引用的、位于其他 Nimbus 站点上的 API 参考。参见[引用 API 页面](/api-reference/citations/)。 |
@@ -115,7 +116,7 @@ Nimbus 会读取 Astro 的 [`trailingSlash`](https://docs.astro.build/en/referen
 
 使用 `trailingSlash: "always"` 或 `"never"` 时，另一种形态会在 `astro dev` 中返回 404，在生产环境中通常是重定向或 404。`nimbus/internal-link` 不检查结尾斜杠。
 
-在 Cloudflare 上，使用 `trailingSlash: "always"` 与 `build.format: "file"` 的静态站点会写出 `guides.html`，却链接到 `/guides/`，而 Cloudflare 默认会把 `/guides/` 重定向到 `/guides`。构建与 `nimbus-docs check` 会对此发出警告；在 `wrangler.jsonc` 中设置 `"assets": { "html_handling": "force-trailing-slash" }` 即可直接提供 `/guides/`。
+在 Cloudflare 上，使用 `trailingSlash: "always"` 与 `build.format: "file"` 的静态站点会写出 `guides.html`，却链接到 `/guides/`，而 Cloudflare 默认会把 `/guides/` 重定向到 `/guides`。构建与 `nimbus-docs check` 会对此发出警告；在 `cloudflare.config.ts` 中把 `worker.assets.htmlHandling` 设为 `"force-trailing-slash"`，或在 `wrangler.jsonc` 中使用 `"assets": { "html_handling": "force-trailing-slash" }`，即可直接提供 `/guides/`。
 
 ## 集成选项 {#integration-options}
 

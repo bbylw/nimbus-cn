@@ -9,7 +9,7 @@ Nimbus 站点默认构建为静态文件，因此任何能提供文件的主机�
 
 ## 前置条件
 
-- 一个 Nimbus 站点。用 `--deploy other` 创建可跳过 Cloudflare 文件，或从现有站点删除 `wrangler.jsonc` 以及 `deploy`、`predeploy` 和 `preview:cf` 脚本。
+- 一个 Nimbus 站点。用 `--deploy other` 创建可跳过 Cloudflare 文件，或从现有站点移除 Cloudflare 适配器、提供者配置、CLI 和部署脚本，并恢复 `astro build`。
 
 ## 步骤
 

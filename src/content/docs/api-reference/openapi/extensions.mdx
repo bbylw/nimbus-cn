@@ -5,7 +5,9 @@ sidebar:
   order: 5
 ---
 
-OpenAPI 允许规格通过 `x-*` 字段携带自身的事实，例如哪些套餐可以使用某个操作，或该操作是否不可撤销。除非你列出想要的字段，否则 Nimbus 会忽略它们。列出的字段会原样复制到声明它们的页面上，供你自己的组件显示。Nimbus 本身不渲染它们。
+OpenAPI 允许规格通过 `x-*` 字段携带自身的事实，例如哪些套餐可以使用某个操作，或该操作是否不可撤销。除非你列出想要的字段，否则 Nimbus 会忽略你自己的字段。列出的字段会原样复制到声明它们的页面上，供你自己的组件显示。Nimbus 本身不渲染它们。
+
+有一些常见扩展无需列出，Nimbus 也会读取，例如下文的 `x-nimbus-order` 和 `x-tagGroups`。安全方案的 `x-displayName` 就是其中之一：它在 Authorization 部分和 Markdown 版本中为方案命名（在 Markdown 中作为每个 `auth` 条目的 `label`），并在 Markdown 中于名称旁附上其键。没有它时，方案以其键命名。已有站点先升级 `@cloudflare/nimbus-docs`，然后用 `nimbus-docs add api-layout --overwrite` 更新组件，或按照 `api-auth-scheme-names` 升级条目处理自定义副本。
 
 ```ts title="astro.config.ts"
 api: [{
