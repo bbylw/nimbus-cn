@@ -37,11 +37,13 @@ export const components = {
 
 ## 展示请求与响应 {#show-a-request-and-its-response}
 
-`ApiExample` 展示一个操作的代码示例及其示例响应，与它在 API 页面上的显示相同：
+`ApiExample` 以代码块的形式展示一个操作的代码示例及其示例响应：
 
 ```mdx
 <ApiExample coordinate="api:getDailyForecast" />
 ```
+
+响应超过 20 行时先显示前 10 行，读者可以展开其余部分。页面的 Markdown 始终包含完整响应。
 
 有两个 prop 可以收窄它的显示范围：
 
@@ -68,6 +70,7 @@ export const components = {
 | `api:getDailyForecast.query` | 参数组：`path`、`query`、`header` 或 `cookie`。 |
 | `api:createSubscription` | 请求体。 |
 | `api:getDailyForecast.response.200` | 响应。 |
+| `api:getDailyForecast.response.429.header` | 响应声明的响应头。 |
 | `api:getDailyForecast.response.200.days` | 对象字段自身的字段。 |
 
 `fields={["date", "temperature_max"]}` 只保留指定的字段，以及它们下面的字段。名称可以是点分路径，例如 `condition.text`。
@@ -83,6 +86,18 @@ export const components = {
 ```
 
 句子中的单个操作仍然使用[引用](/api-reference/citations/)。
+
+## 来自其他站点 {#from-another-site}
+
+这些组件也可以展示另一个 Nimbus 站点发布的 API，也就是你用 [`apiReferences`](/api-reference/citations/#cite-an-api-hosted-elsewhere) 引用的那个。和本地 API 一样，在坐标中写出它的集合名：
+
+```mdx
+<ApiFields coordinate="api:createZone.body" />
+```
+
+构建时会从该站点自己的操作页面渲染所用的数据中读取每个操作一次，并链接回那些页面。如果不是默认版本，需要在 `apiReferences[].versions` 中列出。
+
+另一个站点需要此版本的 Nimbus 或更新版本。它默认会发布这些数据；参见 [OpenAPI 选项](/api-reference/openapi/options/) 中的 `publishPages`。
 
 ## 在 Markdown 中 {#in-markdown}
 

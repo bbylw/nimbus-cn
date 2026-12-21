@@ -25,6 +25,7 @@ Nimbus 配置中的每个 `api` 条目声明一个 API 参考。要设置它，�
 | `extensions` | `string[]` | — | 要复制到页面上的 `x-*` 字段。参见[供应商扩展](/api-reference/openapi/extensions/)。 |
 | `publishSpec` | `boolean` | `true` | 将规格发布为 JSON，并在 API 目录中列出。 |
 | `publishCoordinates` | `boolean` | `true` | 将该 API 列入 `/nimbus-api/coordinates.json`，供其他站点读取以引用它。本站自己的 `api.ref:` 引用不受此项影响。 |
+| `publishPages` | `boolean` | `true`，除非 `publishSpec` 为 `false` 且 `bundle` 为 `true` | 发布操作页面渲染所用的数据，好让其他站点的 [API 组件](/api-reference/guide-components/#from-another-site) 能展示此 API。需要 `publishCoordinates`。`bundle: false` 时数据无论如何都会部署，此项只决定是否列出它。 |
 | `bundle` | `boolean` | `true` | `false` 会把页面数据存储为静态资源，按请求读取。需要按请求渲染和 Cloudflare 或 Node 适配器。参见[大型 API](/api-reference/large-apis/#many-versions)。 |
 
 ## API 版本
